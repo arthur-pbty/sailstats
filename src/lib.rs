@@ -1,0 +1,8 @@
+//! sailstats.arthurp.fr : le parcours en régate de chaque licencié FFVoile.
+
+pub mod assets;
+pub mod web;
+
+pub use web::{app, AppState};
+
+pub const SITE: &str = "https://sailstats.arthurp.fr";
