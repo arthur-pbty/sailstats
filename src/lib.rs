@@ -1,6 +1,8 @@
 //! sailstats.arthurp.fr : le parcours en régate de chaque licencié FFVoile.
 
 pub mod assets;
+pub mod db;
+pub mod model;
 pub mod web;
 
 pub use web::{app, AppState};
