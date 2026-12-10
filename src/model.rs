@@ -68,6 +68,7 @@ pub struct CompetitionInfo {
     pub club_adresse: Option<String>,
     pub club_ville: Option<String>,
     pub club_cp: Option<String>,
+    pub club_pays: Option<String>,
     pub site: Option<String>,
 }
 
@@ -80,27 +81,50 @@ pub struct Lieu {
     pub pays: Option<String>,
 }
 
+/// Un membre d'équipage : `cle` = licence FFV, sinon `ws:<World Sailing>`, sinon `nom:<NOM Prénom>` (étrangers).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Equipier {
+    pub cle: String,
+    pub nom: String,
+}
+
 /// Une ligne du classement complet d'une épreuve (un bateau).
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct LigneEpreuve {
     pub place: Option<u32>,
     pub manches: Vec<String>,
     pub nom_bateau: Option<String>,
-    /// (licence, « Prénom Nom »)
-    pub equipage: Vec<(String, String)>,
+    pub equipage: Vec<Equipier>,
+}
+
+/// Un classement (fichier de résultats) d'une épreuve ; une épreuve peut en publier plusieurs.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Classement {
+    pub resultat_id: Option<u64>,
+    pub nb_manches: Option<u32>,
+    pub lignes: Vec<LigneEpreuve>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Epreuve {
     pub id: u64,
-    pub nb_manches: Option<u32>,
-    pub lignes: Vec<LigneEpreuve>,
+    pub format: Option<String>,
+    pub classements: Vec<Classement>,
 }
 
 impl Epreuve {
+    /// Le classement de ce résultat s'il existe, sinon le premier qui contient la licence.
+    pub fn classement(&self, resultat_id: Option<u64>, licence: &str) -> Option<&Classement> {
+        resultat_id
+            .and_then(|r| self.classements.iter().find(|c| c.resultat_id == Some(r) && c.ligne_de(licence).is_some()))
+            .or_else(|| self.classements.iter().find(|c| c.ligne_de(licence).is_some()))
+    }
+}
+
+impl Classement {
     /// Ligne du bateau dont l'équipage contient cette licence.
     pub fn ligne_de(&self, licence: &str) -> Option<&LigneEpreuve> {
-        self.lignes.iter().find(|l| l.equipage.iter().any(|(n, _)| n == licence))
+        self.lignes.iter().find(|l| l.equipage.iter().any(|m| m.cle == licence))
     }
 }
 

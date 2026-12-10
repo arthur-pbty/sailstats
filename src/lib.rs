@@ -2,6 +2,9 @@
 
 pub mod assets;
 pub mod db;
+pub mod ffv;
+pub mod http;
+pub mod recherche;
 pub mod model;
 pub mod web;
 
