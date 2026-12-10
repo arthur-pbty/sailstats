@@ -1,9 +1,11 @@
 //! sailstats.arthurp.fr : le parcours en régate de chaque licencié FFVoile.
 
 pub mod assets;
+pub mod collecte;
 pub mod db;
 pub mod ffv;
 pub mod http;
+pub mod lieu;
 pub mod recherche;
 pub mod stats;
 pub mod model;
