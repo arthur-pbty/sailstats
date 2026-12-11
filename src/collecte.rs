@@ -155,6 +155,7 @@ impl FileCollecte {
         let ancien = db.profil(licence);
         let Some(infos) = self.get(&format!("/licencies/{licence}/infos/")).await? else {
             let mut p = ancien.unwrap_or_else(|| Profil::nouveau(licence));
+            p.maj_le = Some(Utc::now());
             self.etat(&mut p, EtatCollecte::Introuvable);
             return Ok(());
         };
@@ -162,6 +163,7 @@ impl FileCollecte {
             Ok(p) => p,
             Err(_) => {
                 let mut p = ancien.unwrap_or_else(|| Profil::nouveau(licence));
+                p.maj_le = Some(Utc::now());
                 self.etat(&mut p, EtatCollecte::Introuvable);
                 return Ok(());
             }

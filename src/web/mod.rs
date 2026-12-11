@@ -166,7 +166,7 @@ fn obtenir(s: &AppState, licence: &str, ip: &str) -> Result<Profil, Response> {
     match s.db.profil(licence) {
         Some(p) => {
             let vieux = p.maj_le.is_none_or(|m| chrono::Utc::now() - m > chrono::Duration::days(collecte::FRAICHEUR_JOURS));
-            if vieux && matches!(p.etat, EtatCollecte::Pret | EtatCollecte::Jamais) {
+            if vieux && matches!(p.etat, EtatCollecte::Pret | EtatCollecte::Jamais | EtatCollecte::Echec(_) | EtatCollecte::Introuvable) {
                 let _ = s.file.demander(licence, false);
                 return Ok(s.db.profil(licence).unwrap_or(p));
             }

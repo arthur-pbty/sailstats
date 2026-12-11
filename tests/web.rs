@@ -111,6 +111,7 @@ async fn introuvable() {
     let db = Db::memoire();
     let mut p = sailstats::model::Profil::nouveau("1234567X");
     p.etat = sailstats::model::EtatCollecte::Introuvable;
+    p.maj_le = Some(chrono::Utc::now());
     db.ecrire_profil(&p);
     let app = app(etat(db, &[]));
     let (statut, _, corps) = get(&app, "/p/1234567X").await;
@@ -126,4 +127,17 @@ async fn sante() {
     let (statut, _, robots) = get(&app, "/robots.txt").await;
     assert_eq!(statut, 200);
     assert!(robots.contains("Disallow: /p/"));
+}
+
+#[tokio::test]
+async fn profil_en_echec_ancien_retente() {
+    let db = base_arthur();
+    let mut p = db.profil("1443697B").unwrap();
+    p.etat = sailstats::model::EtatCollecte::Echec("HTTP 503".into());
+    p.maj_le = Some(chrono::Utc::now() - chrono::Duration::days(10));
+    db.ecrire_profil(&p);
+    let app = app(etat(db.clone(), &[]));
+    let (statut, _, _) = get(&app, "/p/1443697B").await;
+    assert_eq!(statut, 200);
+    assert_eq!(db.profil("1443697B").unwrap().etat, sailstats::model::EtatCollecte::EnFile);
 }
