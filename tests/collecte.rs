@@ -135,3 +135,14 @@ async fn file_pleine_et_trop_recent() {
     let file2 = FileCollecte::en_attente(db.clone(), f.clone(), f.clone());
     assert_eq!(file2.demander("1443697B", true), Err(Refus::TropRecent));
 }
+
+#[tokio::test]
+async fn reprise_apres_redemarrage() {
+    let db = Db::memoire();
+    let mut p = sailstats::model::Profil::nouveau("1443697B");
+    p.etat = EtatCollecte::Detail { faits: 3, total: 18 };
+    db.ecrire_profil(&p);
+    let f = Arc::new(faux());
+    let _file = FileCollecte::demarrer(db.clone(), f.clone(), f.clone());
+    assert_eq!(attendre_fin(&db, "1443697B").await, EtatCollecte::Pret);
+}

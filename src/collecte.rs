@@ -61,6 +61,9 @@ impl FileCollecte {
 
     pub fn demarrer(db: Db, ffv: Arc<dyn Fetch>, osm: Arc<dyn Fetch>) -> Self {
         let f = Self::en_attente(db, ffv, osm);
+        for l in f.0.db.profils_en_cours() {
+            let _ = f.demander(&l, false);
+        }
         let g = f.clone();
         tokio::spawn(async move { g.boucle().await });
         f

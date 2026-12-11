@@ -68,6 +68,18 @@ impl Db {
         }
     }
 
+    /// Profils dont la collecte était en file ou en cours (à reprendre au démarrage).
+    pub fn profils_en_cours(&self) -> Vec<String> {
+        let c = self.c();
+        let Ok(mut st) = c.prepare("SELECT json FROM profil") else { return vec![] };
+        let r = st.query_map([], |r| r.get::<_, String>(0));
+        let Ok(r) = r else { return vec![] };
+        r.filter_map(|j| serde_json::from_str::<Profil>(&j.ok()?).ok())
+            .filter(|p| matches!(p.etat, crate::model::EtatCollecte::EnFile | crate::model::EtatCollecte::Rapide | crate::model::EtatCollecte::Detail { .. }))
+            .map(|p| p.licence)
+            .collect()
+    }
+
     pub fn entrees(&self, licence: &str) -> Vec<Entry> {
         let c = self.c();
         let Ok(mut st) = c.prepare("SELECT json FROM entree WHERE licence = ?1") else { return vec![] };

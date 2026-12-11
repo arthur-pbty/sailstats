@@ -278,6 +278,37 @@ async fn route_wrapped(State(s): State<AppState>, Path((licence, cle)): Path<(St
     html(StatusCode::OK, wrapped::page(&p, &e, &cle, saison))
 }
 
+async fn route_story(State(s): State<AppState>, Path((licence, fichier)): Path<(String, String)>) -> Response {
+    let Some(cle) = fichier.strip_suffix(".png") else { return page_404() };
+    let (p, entrees) = match profil_affichable(&s, &licence) { Ok(x) => x, Err(r) => return r };
+    let Some(saison) = cle_saison(cle) else { return page_404() };
+    if saison.is_some_and(|a| !entrees.iter().any(|e| e.annee == a)) {
+        return page_404();
+    }
+    let version = p.maj_le.map(|m| m.timestamp()).unwrap_or(0);
+    let dossier = s.data_dir.join("story");
+    let chemin = dossier.join(format!("{}-{cle}-{version}-{}.png", p.licence, entrees.len()));
+    let octets = match std::fs::read(&chemin) {
+        Ok(o) => o,
+        Err(_) => {
+            let epreuves = collecte::epreuves(&s.db, &entrees);
+            let d = Donnees { licence: &p.licence, entrees: &entrees, epreuves: &epreuves };
+            let t = crate::stats::tableau(&d, saison);
+            let svg = crate::story::svg(&p, &t, saison);
+            let r = tokio::task::spawn_blocking(move || crate::story::png(&svg)).await;
+            match r {
+                Ok(Ok(o)) => {
+                    let _ = std::fs::create_dir_all(&dossier);
+                    let _ = std::fs::write(&chemin, &o);
+                    o
+                }
+                _ => return html(StatusCode::INTERNAL_SERVER_ERROR, "erreur de rendu".into()),
+            }
+        }
+    };
+    ([(header::CONTENT_TYPE, "image/png"), (header::CACHE_CONTROL, "public, max-age=3600")], octets).into_response()
+}
+
 async fn healthz(State(s): State<AppState>) -> Response {
     let (ok, err) = s.file.sante();
     let base = s.db.ping();
@@ -316,6 +347,7 @@ pub fn app(state: AppState) -> Router {
         .route("/p/{licence}/etat", get(route_etat))
         .route("/p/{licence}/maj", post(route_maj))
         .route("/p/{licence}/wrapped/{cle}", get(route_wrapped))
+        .route("/p/{licence}/story/{fichier}", get(route_story))
         .route("/healthz", get(healthz))
         .route("/robots.txt", get(robots))
         .route("/sitemap.xml", get(sitemap))

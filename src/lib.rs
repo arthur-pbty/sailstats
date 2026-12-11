@@ -8,6 +8,7 @@ pub mod http;
 pub mod lieu;
 pub mod recherche;
 pub mod stats;
+pub mod story;
 pub mod model;
 pub mod web;
 
