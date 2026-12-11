@@ -1,0 +1,13 @@
+services:
+  sailstats:
+    image: sailstats:local
+    build: .
+    container_name: sailstats
+    restart: unless-stopped
+    ports:
+      - "8088:8080"
+    volumes:
+      - sailstats-data:/data
+
+volumes:
+  sailstats-data:

@@ -286,7 +286,7 @@ pub fn page_profil(p: &Profil, d: &Donnees, saison: Option<i32>, position: Optio
             }))
         }
         }
-        @if t.progression.saisons.len() > 0 {
+        @if !t.progression.saisons.is_empty() {
             (progression(&t))
         }
     };

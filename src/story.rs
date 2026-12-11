@@ -43,6 +43,7 @@ fn xml(s: &str) -> String {
     s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
 }
 
+#[allow(clippy::too_many_arguments)]
 fn texte(svg: &mut String, x: f64, y: f64, famille: &str, taille: f64, graisse: u32, couleur: &str, extra: &str, contenu: &str) {
     let _ = write!(svg, r#"<text x="{x:.0}" y="{y:.0}" font-family="{famille}" font-size="{taille:.0}" font-weight="{graisse}" fill="{couleur}" {extra}>{}</text>"#, xml(contenu));
 }

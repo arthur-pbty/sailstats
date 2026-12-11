@@ -117,3 +117,13 @@ async fn introuvable() {
     assert_eq!(statut, 404);
     assert!(corps.contains("Aucun résultat FFVoile"));
 }
+
+#[tokio::test]
+async fn sante() {
+    let app = app(etat(Db::memoire(), &[]));
+    let (statut, _, corps) = get(&app, "/healthz").await;
+    assert_eq!((statut, corps.as_str()), (200, "ok\n"));
+    let (statut, _, robots) = get(&app, "/robots.txt").await;
+    assert_eq!(statut, 200);
+    assert!(robots.contains("Disallow: /p/"));
+}
