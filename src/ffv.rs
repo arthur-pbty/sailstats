@@ -205,7 +205,7 @@ pub fn parse_competition(json: &str) -> Result<CompetitionInfo> {
     let c: Comp = serde_json::from_str(json).context("compétition")?;
     let adr = c.club.and_then(|c| c.adresse);
     Ok(CompetitionInfo {
-        plan_deau: non_vide(c.plan_deau),
+        plan_deau: non_vide(c.plan_deau).map(|p| apostrophes(&p)),
         club_adresse: adr.as_ref().and_then(|a| non_vide(a.adresse.clone())),
         club_ville: adr.as_ref().and_then(|a| non_vide(a.ville.clone())),
         club_cp: adr.as_ref().and_then(|a| non_vide(a.code_postal.clone())),
@@ -281,6 +281,23 @@ pub fn parse_epreuve(json: &str) -> Result<Epreuve> {
         })
         .collect();
     Ok(Epreuve { id: ep.epreuve_id, format: ep.forme.and_then(|f| non_vide(f.nom)), classements })
+}
+
+/// « Bassin d Arcachon » → « Bassin d'Arcachon » (la FFV supprime les apostrophes).
+pub fn apostrophes(s: &str) -> String {
+    let mots: Vec<&str> = s.split(' ').collect();
+    let mut out = String::new();
+    for (i, m) in mots.iter().enumerate() {
+        out.push_str(m);
+        let suivant = mots.get(i + 1).and_then(|n| n.chars().next());
+        let elide = matches!(m.to_lowercase().as_str(), "d" | "l" | "qu" | "j" | "n" | "s");
+        if elide && suivant.is_some_and(|c| "aeiouyhàâéèêëîïôöûüAEIOUYHÀÂÉÈÊËÎÏÔÖÛÜ".contains(c)) {
+            out.push('\'');
+        } else if i + 1 < mots.len() {
+            out.push(' ');
+        }
+    }
+    out
 }
 
 /// `"(1, 2, BFD)"` → `["1", "2", "BFD"]`.

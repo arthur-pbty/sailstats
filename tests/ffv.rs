@@ -67,7 +67,7 @@ fn resultats_2025() {
 #[test]
 fn competition_avec_pays() {
     let c = ffv::parse_competition(&fx("competition_130099.json")).unwrap();
-    assert_eq!(c.plan_deau.as_deref(), Some("Bassin d Arcachon"));
+    assert_eq!(c.plan_deau.as_deref(), Some("Bassin d'Arcachon"));
     assert_eq!(c.club_ville.as_deref(), Some("ARCACHON"));
     assert_eq!(c.club_pays.as_deref(), Some("FRANCE"));
 }
@@ -91,4 +91,12 @@ fn epreuve_manches_brutes_et_etrangers() {
     assert_eq!(w.manches, ["2", "2", "1", "BFD", "7", "4", "8"]);
     let premier = &c.lignes.iter().find(|l| l.place == Some(1)).unwrap().equipage[0];
     assert_eq!(premier.cle, "ws:GBRAM139");
+}
+
+#[test]
+fn apostrophes_retablies() {
+    assert_eq!(ffv::apostrophes("Bassin d Arcachon"), "Bassin d'Arcachon");
+    assert_eq!(ffv::apostrophes("Lac de l Eau d Heure"), "Lac de l'Eau d'Heure");
+    assert_eq!(ffv::apostrophes("Baie de Quiberon"), "Baie de Quiberon");
+    assert_eq!(ffv::apostrophes("Plan d eau du Lac"), "Plan d'eau du Lac");
 }
