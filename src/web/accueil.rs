@@ -22,6 +22,19 @@ pub fn page_accueil() -> String {
             titre: "SailStats — ton parcours en régate, en chiffres",
             description: "Retrouve toutes tes régates FFVoile, toutes classes confondues : statistiques, carte des plans d'eau, progression et ton Wrapped de saison à partager.",
             chemin: "/",
+            jsonld: Some(serde_json::json!({
+                "@context": "https://schema.org",
+                "@type": "WebApplication",
+                "name": "SailStats",
+                "url": format!("{}/", crate::SITE),
+                "description": "Retrouve toutes tes régates FFVoile, toutes classes confondues : statistiques, carte des plans d'eau, progression et ton Wrapped de saison à partager.",
+                "applicationCategory": "SportsApplication",
+                "operatingSystem": "Tous (navigateur web)",
+                "inLanguage": "fr-FR",
+                "isAccessibleForFree": true,
+                "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+                "author": { "@type": "Person", "name": "Arthur Puechberty", "url": "https://portfolio.arthurp.fr" }
+            })),
             ..Default::default()
         },
         html! {

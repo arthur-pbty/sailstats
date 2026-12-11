@@ -299,6 +299,7 @@ pub fn page_profil(p: &Profil, d: &Donnees, saison: Option<i32>, position: Optio
             carte: t.geo.localisees > 0,
             scripts: &["js/profil.js"],
             og_image: defaut.map(|s| format!("{base}/story/{s}.png")),
+            jsonld: None,
         },
         corps,
     )
