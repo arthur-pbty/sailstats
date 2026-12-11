@@ -72,3 +72,13 @@ async fn route_story() {
     let (statut, _, _) = get(&app, "/p/1443697B/story/1990.png").await;
     assert_eq!(statut, 404);
 }
+
+#[test]
+fn classes_sans_double_ellipse() {
+    let v: Vec<Entry> = ["ILCA 6", "Open 5.70", "Intersérie Dériveur TEMPS COMPENSE", "SB20", "590"].iter().enumerate().map(|(i, b)| e(2025, i as u64 + 1, 4, b)).collect();
+    let eps = HashMap::new();
+    let t = tableau(&Donnees { licence: "1111111A", entrees: &v, epreuves: &eps }, None);
+    let s = svg(&profil("DUPONT"), &t, None);
+    assert!(!s.contains("……"));
+    assert!(s.contains(" · +"));
+}

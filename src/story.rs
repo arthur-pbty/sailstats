@@ -23,7 +23,8 @@ const CORAIL: &str = "#f28f70";
 const JAUNE: &str = "#e7ec7b";
 const ENCRE: &str = "#1e252b";
 const PAPIER: &str = "#f9f6ee";
-const DISPLAY: &str = "Space Grotesk";
+/// Noms tels qu'enregistrés dans les fichiers de police (variables : la graisse passe par l'axe wght).
+const DISPLAY: &str = "Space Grotesk Light";
 const MONO: &str = "DM Mono";
 
 /// Coupe au caractère (jamais au milieu d'un caractère) et termine par « … ».
@@ -97,10 +98,21 @@ pub fn svg(p: &Profil, t: &Tableau, saison: Option<i32>) -> String {
     texte(&mut s, M, y, DISPLAY, 58.0, 500, CORAIL, "", &tronquer(&t.archetype.titre().to_lowercase(), 26));
     s.push_str("</g>");
     y += 70.0;
-    let classes: Vec<&str> = t.classes.iter().take(3).map(|c| c.nom.as_str()).collect();
-    let mut ligne = classes.iter().map(|c| tronquer(c, 18)).collect::<Vec<_>>().join(" · ");
-    if t.classes.len() > 3 {
-        ligne += &format!(" · +{}", t.classes.len() - 3);
+    // Classes : on en ajoute tant que la ligne tient en 40 caractères.
+    let mut ligne = String::new();
+    let mut mises = 0;
+    for c in &t.classes {
+        let reste = t.classes.len() - mises - 1;
+        let suite = if reste > 0 { format!(" · +{reste}") } else { String::new() };
+        let essai = if ligne.is_empty() { tronquer(&c.nom, 26) } else { format!("{ligne} · {}", c.nom) };
+        if essai.chars().count() + suite.chars().count() > 40 {
+            break;
+        }
+        ligne = essai;
+        mises += 1;
+    }
+    if mises < t.classes.len() && !ligne.is_empty() {
+        ligne += &format!(" · +{}", t.classes.len() - mises);
     }
     texte(&mut s, M, y, MONO, 28.0, 400, "#5b646c", "", &tronquer(&ligne.to_uppercase(), 40));
 
@@ -151,7 +163,7 @@ fn resolveur() -> &'static usvg::FontdbResolver {
 }
 
 pub fn png(svg: &str) -> Result<Vec<u8>> {
-    let opt = usvg::Options { font_family: "DM Sans".into(), ..Default::default() };
+    let opt = usvg::Options { font_family: "DM Sans 9pt".into(), ..Default::default() };
     let res = usvg::Resolvers { font: resolveur(), ..Default::default() };
     let arbre = usvg::Tree::from_str(svg, &opt, &res).context("SVG de la story")?;
     let mut pix = tiny_skia::Pixmap::new(W as u32, H as u32).context("image")?;
