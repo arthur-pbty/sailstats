@@ -4,6 +4,7 @@ pub mod accueil;
 pub mod composants;
 pub mod graphiques;
 pub mod layout;
+pub mod legal;
 pub mod limite_ip;
 pub mod mes_sites;
 pub mod profil;
@@ -86,6 +87,14 @@ fn page_404() -> Response {
 
 async fn accueil() -> Response {
     html(StatusCode::OK, accueil::page_accueil())
+}
+
+async fn mentions_legales() -> Response {
+    html(StatusCode::OK, legal::mentions_legales())
+}
+
+async fn confidentialite() -> Response {
+    html(StatusCode::OK, legal::confidentialite())
 }
 
 async fn a_propos() -> Response {
@@ -359,6 +368,8 @@ pub fn app(state: AppState) -> Router {
     Router::new()
         .route("/", get(accueil))
         .route("/a-propos", get(a_propos))
+        .route("/mentions-legales", get(mentions_legales))
+        .route("/confidentialite", get(confidentialite))
         .route("/recherche", get(rechercher))
         .route("/p/{licence}", get(route_profil))
         .route("/p/{licence}/saison/{annee}", get(route_saison))

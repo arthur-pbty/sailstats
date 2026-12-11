@@ -68,6 +68,7 @@ pub fn page(p: Page, corps: Markup) -> String {
                 footer.website-footer {
                     span { "SailStats · un projet d'" a href="https://portfolio.arthurp.fr" { "Arthur Puechberty" } }
                     span { "Résultats officiels publiés par la FFVoile · cartes © OpenStreetMap · site non affilié à la FFVoile" }
+                    span.liens-legaux { a href="/mentions-legales" { "Mentions légales" } " · " a href="/confidentialite" { "Confidentialité" } }
                 }
                 @if p.carte { script src=(url("vendor/leaflet/leaflet.js")) {} }
                 @for s in p.scripts { script src=(url(s)) {} }

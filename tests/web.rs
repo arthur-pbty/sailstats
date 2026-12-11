@@ -153,3 +153,14 @@ async fn favicon() {
     let (_, _, accueil) = get(&app, "/").await;
     assert!(accueil.contains(r#"<link rel="icon" href="/favicon.svg" type="image/svg+xml">"#));
 }
+
+#[tokio::test]
+async fn pages_legales() {
+    let app = app(etat(Db::memoire(), &[]));
+    for (chemin, titre) in [("/mentions-legales", "Mentions légales"), ("/confidentialite", "Confidentialité")] {
+        let (statut, _, corps) = get(&app, chemin).await;
+        assert_eq!(statut, 200, "{chemin}");
+        assert!(corps.contains(titre), "{chemin}");
+        assert!(corps.contains(r#"href="/mentions-legales""#) && corps.contains(r#"href="/confidentialite""#), "liens du pied absents sur {chemin}");
+    }
+}
