@@ -8,6 +8,7 @@ pub mod limite_ip;
 pub mod mes_sites;
 pub mod profil;
 pub mod recherche;
+pub mod wrapped;
 
 use crate::collecte::{self, FileCollecte, Refus};
 use crate::db::Db;
@@ -247,6 +248,36 @@ async fn route_maj(State(s): State<AppState>, Path(licence): Path<String>) -> Re
     }
 }
 
+/// Profil prêt à afficher, ou réponse d'erreur.
+fn profil_affichable(s: &AppState, licence: &str) -> Result<(Profil, Vec<crate::model::Entry>), Response> {
+    let l = match verifier(s, licence) { Acces::Ok(l) => l, Acces::Refuse(r) => return Err(r) };
+    let Some(p) = s.db.profil(&l) else { return Err(Redirect::to(&format!("/p/{l}")).into_response()) };
+    let e = s.db.entrees(&l);
+    if e.is_empty() {
+        return Err(Redirect::to(&format!("/p/{l}")).into_response());
+    }
+    Ok((p, e))
+}
+
+/// `"2025"` → Some(2025) ; `"carriere"` → None ; sinon erreur.
+pub fn cle_saison(cle: &str) -> Option<Option<i32>> {
+    if cle == "carriere" { Some(None) } else { cle.parse().ok().filter(|a| (1900..3000).contains(a)).map(Some) }
+}
+
+async fn route_wrapped(State(s): State<AppState>, Path((licence, cle)): Path<(String, String)>) -> Response {
+    let (p, entrees) = match profil_affichable(&s, &licence) { Ok(x) => x, Err(r) => return r };
+    let Some(saison) = cle_saison(&cle) else { return page_404() };
+    if saison.is_some_and(|a| !entrees.iter().any(|e| e.annee == a)) {
+        return page_404();
+    }
+    let epreuves = collecte::epreuves(&s.db, &entrees);
+    let d = Donnees { licence: &p.licence, entrees: &entrees, epreuves: &epreuves };
+    let t = crate::stats::tableau(&d, saison);
+    let prec = saison.map(|a| crate::stats::tableau(&d, Some(a - 1)));
+    let e = wrapped::ecrans(&p, &t, prec.as_ref(), saison);
+    html(StatusCode::OK, wrapped::page(&p, &e, &cle, saison))
+}
+
 async fn healthz(State(s): State<AppState>) -> Response {
     let (ok, err) = s.file.sante();
     let base = s.db.ping();
@@ -284,6 +315,7 @@ pub fn app(state: AppState) -> Router {
         .route("/p/{licence}/saison/{annee}", get(route_saison))
         .route("/p/{licence}/etat", get(route_etat))
         .route("/p/{licence}/maj", post(route_maj))
+        .route("/p/{licence}/wrapped/{cle}", get(route_wrapped))
         .route("/healthz", get(healthz))
         .route("/robots.txt", get(robots))
         .route("/sitemap.xml", get(sitemap))
