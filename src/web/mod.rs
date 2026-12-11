@@ -333,6 +333,14 @@ async fn robots() -> Response {
     ([(header::CONTENT_TYPE, "text/plain; charset=utf-8")], "User-agent: *\nDisallow: /p/\nDisallow: /recherche\nSitemap: https://sailstats.arthurp.fr/sitemap.xml\n").into_response()
 }
 
+async fn favicon() -> Response {
+    ([(header::CONTENT_TYPE, "image/svg+xml"), (header::CACHE_CONTROL, "public, max-age=604800")], include_str!("../../assets/favicon.svg")).into_response()
+}
+
+async fn favicon_ico() -> Response {
+    (StatusCode::MOVED_PERMANENTLY, [(header::LOCATION, "/favicon.svg")]).into_response()
+}
+
 async fn sitemap() -> Response {
     ([(header::CONTENT_TYPE, "application/xml; charset=utf-8")], "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>https://sailstats.arthurp.fr/</loc></url><url><loc>https://sailstats.arthurp.fr/a-propos</loc></url></urlset>\n").into_response()
 }
@@ -350,6 +358,8 @@ pub fn app(state: AppState) -> Router {
         .route("/p/{licence}/story/{fichier}", get(route_story))
         .route("/healthz", get(healthz))
         .route("/robots.txt", get(robots))
+        .route("/favicon.svg", get(favicon))
+        .route("/favicon.ico", get(favicon_ico))
         .route("/sitemap.xml", get(sitemap))
         .route("/assets/{*path}", get(crate::assets::servir))
         .fallback(|| async { page_404() })

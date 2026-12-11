@@ -141,3 +141,15 @@ async fn profil_en_echec_ancien_retente() {
     assert_eq!(statut, 200);
     assert_eq!(db.profil("1443697B").unwrap().etat, sailstats::model::EtatCollecte::EnFile);
 }
+
+#[tokio::test]
+async fn favicon() {
+    let app = app(etat(Db::memoire(), &[]));
+    let (statut, _, corps) = get(&app, "/favicon.svg").await;
+    assert_eq!(statut, 200);
+    assert!(corps.starts_with("<svg"));
+    let (statut, _, _) = get(&app, "/favicon.ico").await;
+    assert_eq!(statut, 301);
+    let (_, _, accueil) = get(&app, "/").await;
+    assert!(accueil.contains(r#"<link rel="icon" href="/favicon.svg" type="image/svg+xml">"#));
+}

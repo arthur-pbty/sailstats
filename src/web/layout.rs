@@ -34,6 +34,7 @@ pub fn page(p: Page, corps: Markup) -> String {
                 }
                 meta name="theme-color" content="#f8f7f2";
                 link rel="preload" href=(url("fonts/dm-sans.woff2")) as="font" type="font/woff2" crossorigin;
+                link rel="icon" href="/favicon.svg" type="image/svg+xml";
                 link rel="stylesheet" href=(url("css/site.css"));
                 link rel="stylesheet" href=(url("css/sailstats.css"));
                 @if p.carte { link rel="stylesheet" href=(url("vendor/leaflet/leaflet.css")); }

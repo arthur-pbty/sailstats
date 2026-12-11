@@ -144,6 +144,7 @@ pub fn page(p: &Profil, ecrans: &[Ecran], cle: &str, saison: Option<i32>) -> Str
                 meta property="og:type" content="website";
                 meta name="twitter:card" content="summary_large_image";
                 meta name="theme-color" content="#1e252b";
+                link rel="icon" href="/favicon.svg" type="image/svg+xml";
                 link rel="stylesheet" href=(url("css/site.css"));
                 link rel="stylesheet" href=(url("css/wrapped.css"));
             }
