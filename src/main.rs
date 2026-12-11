@@ -25,9 +25,16 @@ async fn main() -> anyhow::Result<()> {
     let listener = tokio::net::TcpListener::bind(addr).await?;
     println!("sailstats prêt sur http://{addr} (collecte {})", if collecte { "active" } else { "désactivée" });
     axum::serve(listener, app(state))
-        .with_graceful_shutdown(async {
-            let _ = tokio::signal::ctrl_c().await;
-        })
+        .with_graceful_shutdown(arret())
         .await?;
     Ok(())
+}
+
+/// Ctrl+C ou SIGTERM (envoyé par `docker stop`).
+async fn arret() {
+    let mut term = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()).expect("signal SIGTERM");
+    tokio::select! {
+        _ = tokio::signal::ctrl_c() => {}
+        _ = term.recv() => {}
+    }
 }
