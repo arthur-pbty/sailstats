@@ -29,11 +29,11 @@ impl Categorie {
     pub fn libelle(&self) -> &'static str {
         match self {
             Categorie::International => "International",
-            Categorie::ChampionnatDeFrance => "Championnat de France",
+            Categorie::ChampionnatDeFrance => crate::langue::t("Championnat de France", "French Championship"),
             Categorie::National => "National",
-            Categorie::Interregional => "Interrégional",
-            Categorie::Regional => "Régional",
-            Categorie::Departemental => "Départemental",
+            Categorie::Interregional => crate::langue::t("Interrégional", "Interregional"),
+            Categorie::Regional => crate::langue::t("Régional", "Regional"),
+            Categorie::Departemental => crate::langue::t("Départemental", "Departmental"),
             Categorie::Club => "Club",
         }
     }

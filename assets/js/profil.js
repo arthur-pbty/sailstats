@@ -7,7 +7,7 @@
     var texte = document.getElementById('bandeau-texte');
     var avant = null, phase = null;
     var suivre = function () {
-      fetch('/p/' + licence + '/etat', { cache: 'no-store' })
+      fetch((document.documentElement.lang === 'en' ? '/en' : '') + '/p/' + licence + '/etat', { cache: 'no-store' })
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (texte && j.texte) texte.textContent = j.texte;
@@ -70,7 +70,7 @@
         l.hidden = !ok;
         if (ok) n++;
       });
-      form.compte.value = n + (n > 1 ? ' régates' : ' régate');
+      form.compte.value = document.documentElement.lang === 'en' ? n + (n > 1 ? ' regattas' : ' regatta') : n + (n > 1 ? ' régates' : ' régate');
     };
     form.addEventListener('change', appliquer);
     appliquer();

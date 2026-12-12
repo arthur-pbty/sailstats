@@ -5,6 +5,7 @@ pub mod collecte;
 pub mod db;
 pub mod ffv;
 pub mod http;
+pub mod langue;
 pub mod lieu;
 pub mod recherche;
 pub mod stats;

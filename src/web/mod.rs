@@ -82,18 +82,40 @@ pub fn html(code: StatusCode, corps: String) -> Response {
 }
 
 fn page_404() -> Response {
-    html(StatusCode::NOT_FOUND, profil::page_message("Introuvable — SailStats", "Page introuvable", html! { p { "Cette page n'existe pas." } }))
+    html(StatusCode::NOT_FOUND, profil::page_message(crate::langue::t("Introuvable — SailStats", "Not found — SailStats"), crate::langue::t("Page introuvable", "Page not found"), html! { p { (crate::langue::t("Cette page n'existe pas.", "This page does not exist.")) } }))
 }
 
 async fn accueil() -> Response {
     html(StatusCode::OK, accueil::page_accueil())
 }
 
+/// Les pages légales ont un nom par langue : /mentions-legales et /confidentialite, /en/legal-notice et /en/privacy.
+/// Le nom de l'autre langue redirige (le middleware de langue remet le préfixe /en).
 async fn mentions_legales() -> Response {
+    if crate::langue::en() {
+        return Redirect::permanent("/legal-notice").into_response();
+    }
     html(StatusCode::OK, legal::mentions_legales())
 }
 
 async fn confidentialite() -> Response {
+    if crate::langue::en() {
+        return Redirect::permanent("/privacy").into_response();
+    }
+    html(StatusCode::OK, legal::confidentialite())
+}
+
+async fn legal_notice() -> Response {
+    if !crate::langue::en() {
+        return Redirect::permanent("/mentions-legales").into_response();
+    }
+    html(StatusCode::OK, legal::mentions_legales())
+}
+
+async fn privacy() -> Response {
+    if !crate::langue::en() {
+        return Redirect::permanent("/confidentialite").into_response();
+    }
     html(StatusCode::OK, legal::confidentialite())
 }
 
@@ -101,23 +123,23 @@ async fn a_propos() -> Response {
     html(
         StatusCode::OK,
         layout::page(
-            layout::Page { titre: "À propos — SailStats", description: "D'où viennent les données de SailStats.", chemin: "/a-propos", ..Default::default() },
+            layout::Page { titre: (crate::langue::t("À propos — SailStats", "About — SailStats")), description: (crate::langue::t("D'où viennent les données de SailStats.", "Where SailStats' data comes from.")), chemin: "/a-propos", ..Default::default() },
             html! {
                 section.sheet {
-                    div.section-top { span.kicker { "À propos" } span.index-mark { "i" } }
-                    div.title-row { h2.heading { "À propos" span.point { "." } } p { "SailStats, fait par un régatier pour les régatiers." } }
+                    div.section-top { span.kicker { (crate::langue::t("À propos", "About")) } span.index-mark { "i" } }
+                    div.title-row { h2.heading { (crate::langue::t("À propos", "About")) span.point { "." } } p { (crate::langue::t("SailStats, fait par un régatier pour les régatiers.", "SailStats, made by a sailor for sailors.")) } }
                     div.texte {
-                        p { "SailStats réunit les résultats publiés par la " a href="https://regates.ffvoile.fr" { "FFVoile" } " pour chaque licencié, toutes classes confondues, et en tire des statistiques, une carte et un Wrapped à partager. Le site n'est pas affilié à la FFVoile." }
-                        h3 { "Les données" }
+                        p { (crate::langue::t("SailStats réunit les résultats publiés par la ", "SailStats gathers the results published by the ")) a href="https://regates.ffvoile.fr" { "FFVoile" } (crate::langue::t(" pour chaque licencié, toutes classes confondues, et en tire des statistiques, une carte et un Wrapped à partager. Le site n'est pas affilié à la FFVoile.", " (French Sailing Federation) for every member, across every class, and turns them into statistics, a map and a Wrapped to share. The site is not affiliated with the FFVoile.")) }
+                        h3 { (crate::langue::t("Les données", "The data")) }
                         ul {
-                            li { "Seuls les résultats sportifs publics sont utilisés : nom, club, ligue, catégorie d'âge, régates et classements. Ni date de naissance, ni photo, ni coordonnées ne sont conservées." }
-                            li { "Les pages de profil ne sont pas référencées par les moteurs de recherche." }
-                            li { "Les lieux sont estimés à partir de l'adresse du club organisateur (OpenStreetMap) ; les distances sont à vol d'oiseau." }
-                            li { "Les championnats d'Europe et du Monde ne sont comptés que s'ils figurent dans les résultats FFVoile." }
-                            li { "Les profils sont mis à jour automatiquement quand ils ont plus de 7 jours." }
+                            li { (crate::langue::t("Seuls les résultats sportifs publics sont utilisés : nom, club, ligue, catégorie d'âge, régates et classements. Ni date de naissance, ni photo, ni coordonnées ne sont conservées.", "Only public sporting results are used: name, club, league, age category, regattas and rankings. No date of birth, photo or contact details are kept.")) }
+                            li { (crate::langue::t("Les pages de profil ne sont pas référencées par les moteurs de recherche.", "Profile pages are not indexed by search engines.")) }
+                            li { (crate::langue::t("Les lieux sont estimés à partir de l'adresse du club organisateur (OpenStreetMap) ; les distances sont à vol d'oiseau.", "Venues are estimated from the organising club's address (OpenStreetMap); distances are as the crow flies.")) }
+                            li { (crate::langue::t("Les championnats d'Europe et du Monde ne sont comptés que s'ils figurent dans les résultats FFVoile.", "European and World Championships only count if they appear in the FFVoile results.")) }
+                            li { (crate::langue::t("Les profils sont mis à jour automatiquement quand ils ont plus de 7 jours.", "Profiles are updated automatically when they are more than 7 days old.")) }
                         }
-                        h3 { "Retirer un profil" }
-                        p { "Tu ne veux pas que ton profil apparaisse ? Écris via " a href="https://contact.arthurp.fr" { "contact.arthurp.fr" } " en indiquant ton numéro de licence : il sera retiré." }
+                        h3 { (crate::langue::t("Retirer un profil", "Removing a profile")) }
+                        p { (crate::langue::t("Tu ne veux pas que ton profil apparaisse ? Écris via ", "Don't want your profile to appear? Write via ")) a href="https://contact.arthurp.fr" { "contact.arthurp.fr" } (crate::langue::t(" en indiquant ton numéro de licence : il sera retiré.", " with your licence number: it will be removed.")) }
                     }
                 }
             },
@@ -141,12 +163,12 @@ async fn rechercher(State(s): State<AppState>, Query(q): Query<Q>) -> Response {
             let corps = match r {
                 Ok(Some(j)) => match ffv::parse_recherche(&j) {
                     Ok(c) => recherche::page_resultats(&nom, Ok(&c)),
-                    Err(_) => recherche::page_resultats(&nom, Err("Réponse de la FFVoile illisible. Réessaie dans un instant.")),
+                    Err(_) => recherche::page_resultats(&nom, Err(crate::langue::t("Réponse de la FFVoile illisible. Réessaie dans un instant.", "Unreadable answer from the FFVoile. Try again in a moment."))),
                 },
                 Ok(None) => recherche::page_resultats(&nom, Ok(&[])),
                 Err(e) => {
                     eprintln!("recherche « {nom} » : {e:#}");
-                    recherche::page_resultats(&nom, Err("La FFVoile ne répond pas pour le moment. Réessaie dans un instant, ou utilise ton numéro de licence."))
+                    recherche::page_resultats(&nom, Err(crate::langue::t("La FFVoile ne répond pas pour le moment. Réessaie dans un instant, ou utilise ton numéro de licence.", "The FFVoile is not responding at the moment. Try again in a moment, or use your licence number.")))
                 }
             };
             html(StatusCode::OK, corps)
@@ -165,7 +187,7 @@ fn verifier(s: &AppState, licence: &str) -> Acces {
         return Acces::Refuse(Redirect::permanent(&format!("/p/{l}")).into_response());
     }
     if s.exclus.contains(&l) {
-        return Acces::Refuse(html(StatusCode::NOT_FOUND, profil::page_message("Profil retiré — SailStats", "Profil retiré", html! { p { "Ce profil a été retiré à la demande du licencié." } })));
+        return Acces::Refuse(html(StatusCode::NOT_FOUND, profil::page_message(crate::langue::t("Profil retiré — SailStats", "Profile removed — SailStats"), crate::langue::t("Profil retiré", "Profile removed"), html! { p { (crate::langue::t("Ce profil a été retiré à la demande du licencié.", "This profile was removed at the member's request.")) } })));
     }
     Acces::Ok(l)
 }
@@ -183,11 +205,11 @@ fn obtenir(s: &AppState, licence: &str, ip: &str) -> Result<Profil, Response> {
         }
         None => {
             if !s.limite.autoriser(ip) {
-                return Err(html(StatusCode::TOO_MANY_REQUESTS, profil::page_message("Doucement — SailStats", "Beaucoup de recherches", html! { p { "Tu as lancé beaucoup de nouveaux profils en peu de temps. Réessaie dans une heure." } })));
+                return Err(html(StatusCode::TOO_MANY_REQUESTS, profil::page_message(crate::langue::t("Doucement — SailStats", "Slow down — SailStats"), crate::langue::t("Beaucoup de recherches", "Lots of searches"), html! { p { (crate::langue::t("Tu as lancé beaucoup de nouveaux profils en peu de temps. Réessaie dans une heure.", "You started a lot of new profiles in a short time. Try again in an hour.")) } })));
             }
             match s.file.demander(licence, false) {
                 Ok(_) => Ok(s.db.profil(licence).unwrap_or_else(|| Profil::nouveau(licence))),
-                Err(_) => Err(html(StatusCode::SERVICE_UNAVAILABLE, profil::page_message("Beaucoup de monde — SailStats", "Beaucoup de monde", html! { p { "Beaucoup de régatiers consultent SailStats en ce moment. Réessaie dans quelques minutes." } }))),
+                Err(_) => Err(html(StatusCode::SERVICE_UNAVAILABLE, profil::page_message(crate::langue::t("Beaucoup de monde — SailStats", "Busy — SailStats"), crate::langue::t("Beaucoup de monde", "Busy right now"), html! { p { (crate::langue::t("Beaucoup de régatiers consultent SailStats en ce moment. Réessaie dans quelques minutes.", "Lots of sailors are using SailStats right now. Try again in a few minutes.")) } }))),
             }
         }
     }
@@ -199,7 +221,7 @@ fn page_profil(s: &AppState, p: &Profil, saison: Option<i32>) -> Response {
         if p.etat == EtatCollecte::Introuvable || p.etat == EtatCollecte::Pret {
             return html(
                 StatusCode::NOT_FOUND,
-                profil::page_message("Aucun résultat — SailStats", "Aucun résultat FFVoile", html! { p { "Aucune régate n'est enregistrée à la FFVoile pour la licence " (p.licence) ". Vérifie le numéro, ou cherche par ton nom." } }),
+                profil::page_message(crate::langue::t("Aucun résultat — SailStats", "No results — SailStats"), crate::langue::t("Aucun résultat FFVoile", "No FFVoile results"), html! { p { (crate::langue::t("Aucune régate n'est enregistrée à la FFVoile pour la licence ", "No regatta is recorded at the FFVoile for licence ")) (p.licence) (crate::langue::t(". Vérifie le numéro, ou cherche par ton nom.", ". Check the number, or search by name.")) } }),
             );
         }
         return html(StatusCode::OK, profil::page_attente(p, s.file.position(&p.licence)));
@@ -252,8 +274,8 @@ async fn route_maj(State(s): State<AppState>, Path(licence): Path<String>) -> Re
     }
     match s.file.demander(&l, true) {
         Ok(_) => Redirect::to(&format!("/p/{l}")).into_response(),
-        Err(Refus::TropRecent) => html(StatusCode::TOO_MANY_REQUESTS, profil::page_message("Déjà à jour — SailStats", "Déjà à jour", html! { p { "Ce profil a été mis à jour il y a moins de 24 heures. " a href={ "/p/" (l) } { "Revenir au profil" } } })),
-        Err(Refus::FilePleine) => html(StatusCode::SERVICE_UNAVAILABLE, profil::page_message("Beaucoup de monde — SailStats", "Beaucoup de monde", html! { p { "Réessaie dans quelques minutes." } })),
+        Err(Refus::TropRecent) => html(StatusCode::TOO_MANY_REQUESTS, profil::page_message(crate::langue::t("Déjà à jour — SailStats", "Already up to date — SailStats"), crate::langue::t("Déjà à jour", "Already up to date"), html! { p { (crate::langue::t("Ce profil a été mis à jour il y a moins de 24 heures. ", "This profile was updated less than 24 hours ago. ")) a href={ (crate::langue::p()) "/p/" (l) } { (crate::langue::t("Revenir au profil", "Back to the profile")) } } })),
+        Err(Refus::FilePleine) => html(StatusCode::SERVICE_UNAVAILABLE, profil::page_message(crate::langue::t("Beaucoup de monde — SailStats", "Busy — SailStats"), crate::langue::t("Beaucoup de monde", "Busy right now"), html! { p { (crate::langue::t("Réessaie dans quelques minutes.", "Try again in a few minutes.")) } })),
     }
 }
 
@@ -296,7 +318,9 @@ async fn route_story(State(s): State<AppState>, Path((licence, fichier)): Path<(
     }
     let version = p.maj_le.map(|m| m.timestamp()).unwrap_or(0);
     let dossier = s.data_dir.join("story");
-    let chemin = dossier.join(format!("{}-{cle}-{version}-{}.png", p.licence, entrees.len()));
+    // La langue fait partie du nom : la story anglaise n'est pas la française.
+    let langue = crate::langue::t("fr", "en");
+    let chemin = dossier.join(format!("{}-{cle}-{version}-{}-{langue}.png", p.licence, entrees.len()));
     let octets = match std::fs::read(&chemin) {
         Ok(o) => o,
         Err(_) => {
@@ -339,7 +363,7 @@ async fn healthz(State(s): State<AppState>) -> Response {
 }
 
 async fn robots() -> Response {
-    ([(header::CONTENT_TYPE, "text/plain; charset=utf-8")], "User-agent: *\nDisallow: /p/\nDisallow: /recherche\nSitemap: https://sailstats.arthurp.fr/sitemap.xml\n").into_response()
+    ([(header::CONTENT_TYPE, "text/plain; charset=utf-8")], "User-agent: *\nDisallow: /p/\nDisallow: /recherche\nDisallow: /en/p/\nDisallow: /en/recherche\nSitemap: https://sailstats.arthurp.fr/sitemap.xml\n").into_response()
 }
 
 async fn favicon() -> Response {
@@ -356,20 +380,34 @@ static DEMARRAGE: std::sync::LazyLock<chrono::NaiveDate> = std::sync::LazyLock::
 
 async fn sitemap() -> Response {
     let d = *DEMARRAGE;
-    let corps = format!(
-        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>{s}/</loc><lastmod>{d}</lastmod></url><url><loc>{s}/a-propos</loc><lastmod>{d}</lastmod></url></urlset>\n",
-        s = crate::SITE
-    );
+    let mut corps = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">");
+    for fr in ["/", "/a-propos", "/mentions-legales", "/confidentialite"] {
+        let (fr, en) = crate::langue::alterne(fr);
+        for loc in [&fr, &en] {
+            corps += &format!(
+                "<url><loc>{s}{loc}</loc><lastmod>{d}</lastmod><xhtml:link rel=\"alternate\" hreflang=\"fr\" href=\"{s}{fr}\"/><xhtml:link rel=\"alternate\" hreflang=\"en\" href=\"{s}{en}\"/><xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"{s}{fr}\"/></url>",
+                s = crate::SITE
+            );
+        }
+    }
+    corps += "</urlset>\n";
     ([(header::CONTENT_TYPE, "application/xml; charset=utf-8")], corps).into_response()
 }
 
+/// Le site entier : le middleware de langue retire le préfixe /en avant le routage, puis les routes communes.
 pub fn app(state: AppState) -> Router {
+    Router::new().fallback_service(routes(state)).layer(middleware::from_fn(crate::langue::middleware))
+}
+
+fn routes(state: AppState) -> Router {
     std::sync::LazyLock::force(&DEMARRAGE);
     Router::new()
         .route("/", get(accueil))
         .route("/a-propos", get(a_propos))
         .route("/mentions-legales", get(mentions_legales))
         .route("/confidentialite", get(confidentialite))
+        .route("/legal-notice", get(legal_notice))
+        .route("/privacy", get(privacy))
         .route("/recherche", get(rechercher))
         .route("/p/{licence}", get(route_profil))
         .route("/p/{licence}/saison/{annee}", get(route_saison))

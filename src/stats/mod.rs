@@ -147,20 +147,20 @@ pub enum Archetype {
 impl Archetype {
     pub fn titre(&self) -> &'static str {
         match self {
-            Archetype::MachineAPodiums => "Machine à podiums",
-            Archetype::GlobeTrotter => "Globe-trotter",
-            Archetype::Marathonien => "Marathonien des manches",
-            Archetype::Polyvalent => "Couteau suisse",
-            Archetype::Regulier => "Régatier régulier",
+            Archetype::MachineAPodiums => crate::langue::t("Machine à podiums", "Podium machine"),
+            Archetype::GlobeTrotter => crate::langue::t("Globe-trotter", "Globetrotter"),
+            Archetype::Marathonien => crate::langue::t("Marathonien des manches", "Race marathoner"),
+            Archetype::Polyvalent => crate::langue::t("Couteau suisse", "Swiss army knife"),
+            Archetype::Regulier => crate::langue::t("Régatier régulier", "Steady racer"),
         }
     }
     pub fn phrase(&self) -> &'static str {
         match self {
-            Archetype::MachineAPodiums => "Quand tu prends le départ, la boîte n'est jamais loin.",
-            Archetype::GlobeTrotter => "Ta remorque connaît plus de plans d'eau que ton GPS.",
-            Archetype::Marathonien => "Une manche de plus ? Toujours partant.",
-            Archetype::Polyvalent => "Dériveur, quillard, catamaran : tu changes de bateau comme de chaussettes.",
-            Archetype::Regulier => "Saison après saison, tu es sur la ligne. Le vrai secret.",
+            Archetype::MachineAPodiums => crate::langue::t("Quand tu prends le départ, la boîte n'est jamais loin.", "When you start a race, the podium is never far away."),
+            Archetype::GlobeTrotter => crate::langue::t("Ta remorque connaît plus de plans d'eau que ton GPS.", "Your trailer knows more sailing venues than your GPS."),
+            Archetype::Marathonien => crate::langue::t("Une manche de plus ? Toujours partant.", "One more race? Always up for it."),
+            Archetype::Polyvalent => crate::langue::t("Dériveur, quillard, catamaran : tu changes de bateau comme de chaussettes.", "Dinghy, keelboat, catamaran: you change boats like you change socks."),
+            Archetype::Regulier => crate::langue::t("Saison après saison, tu es sur la ligne. Le vrai secret.", "Season after season, you're on the line. The real secret."),
         }
     }
 }
@@ -282,7 +282,7 @@ fn generales(d: &Donnees, v: &[&Entry]) -> Generales {
 fn classes(d: &Donnees, v: &[&Entry]) -> Vec<ParClasse> {
     let mut g: BTreeMap<String, Vec<&Entry>> = BTreeMap::new();
     for e in v {
-        let nom = if e.bateau.is_empty() { "Classe inconnue".to_string() } else { e.bateau.clone() };
+        let nom = if e.bateau.is_empty() { (crate::langue::t("Classe inconnue", "Unknown class")).to_string() } else { e.bateau.clone() };
         g.entry(nom).or_default().push(e);
     }
     let mut r: Vec<ParClasse> = g

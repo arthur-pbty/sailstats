@@ -65,14 +65,14 @@ fn chiffres(t: &Tableau) -> Vec<(String, String)> {
     let lib = |n: u64, un: &str, plus: &str| if n > 1 { plus.to_string() } else { un.to_string() };
     let champ = (c.france + c.europe + c.monde) as u64;
     let candidats: Vec<(u64, String, String)> = vec![
-        (g.victoires as u64, milliers(g.victoires as u64), lib(g.victoires as u64, "Victoire", "Victoires")),
+        (g.victoires as u64, milliers(g.victoires as u64), lib(g.victoires as u64, crate::langue::t("Victoire", "Win"), crate::langue::t("Victoires", "Wins"))),
         (g.podiums as u64, milliers(g.podiums as u64), lib(g.podiums as u64, "Podium", "Podiums")),
-        (champ, milliers(champ), lib(champ, "Championnat", "Championnats")),
-        (g.regates as u64, milliers(g.regates as u64), lib(g.regates as u64, "Régate", "Régates")),
-        (g.manches as u64, milliers(g.manches as u64), lib(g.manches as u64, "Manche", "Manches")),
-        (t.geo.distance_km.round() as u64, milliers(t.geo.distance_km.round() as u64), "Km parcourus".into()),
-        (g.jours_sur_l_eau as u64, milliers(g.jours_sur_l_eau as u64), lib(g.jours_sur_l_eau as u64, "Jour de régate", "Jours de régate")),
-        (t.geo.sites as u64, milliers(t.geo.sites as u64), lib(t.geo.sites as u64, "Plan d'eau", "Plans d'eau")),
+        (champ, milliers(champ), lib(champ, crate::langue::t("Championnat", "Championship"), crate::langue::t("Championnats", "Championships"))),
+        (g.regates as u64, milliers(g.regates as u64), lib(g.regates as u64, crate::langue::t("Régate", "Regatta"), crate::langue::t("Régates", "Regattas"))),
+        (g.manches as u64, milliers(g.manches as u64), lib(g.manches as u64, crate::langue::t("Manche", "Race"), crate::langue::t("Manches", "Races"))),
+        (t.geo.distance_km.round() as u64, milliers(t.geo.distance_km.round() as u64), (crate::langue::t("Km parcourus", "Km travelled")).into()),
+        (g.jours_sur_l_eau as u64, milliers(g.jours_sur_l_eau as u64), lib(g.jours_sur_l_eau as u64, crate::langue::t("Jour de régate", "Racing day"), crate::langue::t("Jours de régate", "Racing days"))),
+        (t.geo.sites as u64, milliers(t.geo.sites as u64), lib(t.geo.sites as u64, crate::langue::t("Plan d'eau", "Venue"), crate::langue::t("Plans d'eau", "Venues"))),
     ];
     candidats.into_iter().filter(|(n, _, _)| *n > 0).take(6).map(|(_, v, l)| (v, l)).collect()
 }
@@ -80,7 +80,7 @@ fn chiffres(t: &Tableau) -> Vec<(String, String)> {
 pub fn svg(p: &Profil, t: &Tableau, saison: Option<i32>) -> String {
     let mut s = format!(r#"<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">"#);
     let _ = write!(s, r#"<rect width="{W}" height="{H}" fill="{PAPIER}"/><rect x="{}" y="0" width="{}" height="16" fill="{BLEU}"/>"#, W * 0.7, W * 0.3);
-    let kicker = match saison { Some(a) => format!("SAILSTATS · WRAPPED {a}"), None => "SAILSTATS · WRAPPED CARRIÈRE".into() };
+    let kicker = match saison { Some(a) => format!("SAILSTATS · WRAPPED {a}"), None => (crate::langue::t("SAILSTATS · WRAPPED CARRIÈRE", "SAILSTATS · CAREER WRAPPED")).into() };
     texte(&mut s, M, 130.0, MONO, 30.0, 500, ENCRE, r#"letter-spacing="5""#, &kicker);
     let _ = write!(s, r#"<rect x="{M}" y="160" width="{}" height="2" fill="{ENCRE}"/>"#, W - 2.0 * M);
 
@@ -136,7 +136,7 @@ pub fn svg(p: &Profil, t: &Tableau, saison: Option<i32>) -> String {
     if let Some(m) = &t.generales.meilleur {
         if yb + 210.0 < H - 110.0 {
             let _ = write!(s, r#"<rect x="{M}" y="{yb:.0}" width="{}" height="210" fill="{ENCRE}"/><rect x="{M}" y="{yb:.0}" width="16" height="210" fill="{JAUNE}"/>"#, W - 2.0 * M);
-            texte(&mut s, M + 50.0, yb + 55.0, MONO, 24.0, 500, JAUNE, r#"letter-spacing="4""#, "MEILLEUR RÉSULTAT");
+            texte(&mut s, M + 50.0, yb + 55.0, MONO, 24.0, 500, JAUNE, r#"letter-spacing="4""#, crate::langue::t("MEILLEUR RÉSULTAT", "BEST RESULT"));
             texte(&mut s, M + 48.0, yb + 140.0, DISPLAY, 86.0, 700, PAPIER, r#"letter-spacing="-3""#, &format!("{} / {}", ordinal(m.place), m.sur));
             texte(&mut s, M + 50.0, yb + 185.0, DISPLAY, 30.0, 400, PAPIER, "", &tronquer(&format!("{} {}", m.nom, m.annee), 38));
             yb += 210.0;

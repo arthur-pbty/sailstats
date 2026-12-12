@@ -1,6 +1,7 @@
 //! Mentions légales et confidentialité (texte commun aux sites d'arthurp.fr, adapté à SailStats).
 
 use super::layout;
+use crate::langue::{en, t};
 use maud::{html, Markup};
 
 fn page(titre: &str, description: &str, chemin: &str, h1: &str, corps: Markup) -> String {
@@ -8,7 +9,7 @@ fn page(titre: &str, description: &str, chemin: &str, h1: &str, corps: Markup) -
         layout::Page { titre, description, chemin, ..Default::default() },
         html! {
             section.sheet.legal {
-                div.section-top { span.kicker { "Informations du site" } span.index-mark { "§" } }
+                div.section-top { span.kicker { (t("Informations du site", "Site information")) } span.index-mark { "§" } }
                 div.title-row { h2.heading { (h1) span.point { "." } } }
                 div.texte { (corps) }
             }
@@ -17,6 +18,29 @@ fn page(titre: &str, description: &str, chemin: &str, h1: &str, corps: Markup) -
 }
 
 pub fn mentions_legales() -> String {
+    if en() {
+        return page(
+            "Legal notice — SailStats",
+            "Legal notice for sailstats.arthurp.fr: publisher, hosting, data sources.",
+            "/mentions-legales",
+            "Legal notice",
+            html! {
+                h3 { "Publisher" }
+                p { "Arthur Puechberty" br; "SailStats is a personal, non-commercial project." br; "Contact: " a href="https://contact.arthurp.fr/en/" { "contact.arthurp.fr" } " or " a href="mailto:contact@arthurp.fr" { "contact@arthurp.fr" } }
+                h3 { "Hosting and domain name" }
+                p { "This site is hosted on personal computing infrastructure (self-hosting), run by the publisher in France." }
+                p { "The domain name " strong { "arthurp.fr" } " is registered with " strong { "OVHcloud" } " as registrar. OVHcloud does not host the pages of this site." }
+                h3 { "Data sources" }
+                p { "Results come from the official rankings published by the " a href="https://regates.ffvoile.fr" { "French Sailing Federation" } " (FFVoile). SailStats is neither affiliated with nor endorsed by the FFVoile; if in doubt, the result published by the FFVoile prevails." }
+                p { "Club locations: " a href="https://nominatim.openstreetmap.org" { "Nominatim" } ". Map tiles: © " a href="https://www.openstreetmap.org/copyright" { "OpenStreetMap" } " contributors (ODbL licence)." }
+                h3 { "Intellectual property" }
+                p { "The code, texts and graphic elements specific to this site are reserved unless stated otherwise. Trademarks mentioned remain the property of their owners." }
+                h3 { "External links" }
+                p { "The site links to the FFVoile and to the other arthurp.fr sites. Their content and privacy practices are the responsibility of their respective publishers." }
+                p { "The French version of this notice is the reference version." }
+            },
+        );
+    }
     page(
         "Mentions légales — SailStats",
         "Mentions légales de sailstats.arthurp.fr : éditeur, hébergement, sources des données.",
@@ -40,6 +64,39 @@ pub fn mentions_legales() -> String {
 }
 
 pub fn confidentialite() -> String {
+    if en() {
+        return page(
+            "Privacy — SailStats",
+            "Privacy on sailstats.arthurp.fr: members' data, removing a profile, no cookies.",
+            "/confidentialite",
+            "Privacy",
+            html! {
+                h3 { "For visitors" }
+                p { "This site sets no cookies, contains no analytics or advertising tools and creates no accounts." }
+                ul {
+                    li { "The name or licence number typed in the search is sent by the server to the FFVoile API to find the profile; it is not stored separately." }
+                    li { "To limit abuse, the server keeps in memory the IP address of visitors who start collecting a new profile (10 per hour at most), for one hour, without writing it to disk." }
+                    li { "Maps show tiles loaded directly from " a href="https://www.openstreetmap.org" { "OpenStreetMap" } " servers, which receive the visitor's IP address in the process (see the " a href="https://osmfoundation.org/wiki/Privacy_Policy" { "OpenStreetMap Foundation privacy policy" } ")." }
+                    li { "Fonts are served from this site: no request is made to Google Fonts or any other third-party service." }
+                    li { "The English or French version you choose is remembered by the address itself (/en/ for English). If you close the language suggestion banner, that choice is kept in your browser's local storage (lang-hint-dismissed) and never sent to the server." }
+                    li { "Like any web server, the reverse proxy may briefly keep technical logs (IP address, date, page requested) for security and to keep the site running." }
+                }
+                h3 { "For members whose profile is shown" }
+                p { "SailStats processes personal data of FFVoile members, under the responsibility of the site's publisher:" }
+                ul {
+                    li { strong { "Data: " } "name, licence number, club, league, age category, regattas sailed and rankings, as published by the FFVoile. No date of birth, photo or contact details are kept." }
+                    li { strong { "Source: " } "public FFVoile results; a profile is only collected when a visitor searches for it." }
+                    li { strong { "Purpose: " } "presenting each member's sporting record (statistics, map, Wrapped). No commercial use, no resale." }
+                    li { strong { "Legal basis: " } "legitimate interest in showcasing sporting results that are already public." }
+                    li { strong { "Retention: " } "as long as the profile is viewed; it is refreshed from the FFVoile when it is more than 7 days old. Profile pages are not indexed by search engines." }
+                }
+                p { "You can ask to access your data, correct it or " strong { "remove your profile" } " (objection): write via " a href="https://contact.arthurp.fr/en/" { "contact.arthurp.fr" } " or to " a href="mailto:contact@arthurp.fr" { "contact@arthurp.fr" } " with your licence number. A removed profile is no longer shown or collected. You can also lodge a complaint with the " a href="https://www.cnil.fr/en" { "CNIL" } ", the French data protection authority." }
+                h3 { "Contact" }
+                p { "For any question: " a href="https://contact.arthurp.fr/en/" { "contact.arthurp.fr" } " or " a href="mailto:contact@arthurp.fr" { "contact@arthurp.fr" } "." }
+                p { "The French version of this policy is the reference version." }
+            },
+        );
+    }
     page(
         "Confidentialité — SailStats",
         "Confidentialité sur sailstats.arthurp.fr : données des licenciés, retrait d'un profil, aucun cookie.",
@@ -53,6 +110,7 @@ pub fn confidentialite() -> String {
                 li { "Pour limiter les abus, le serveur garde en mémoire l'adresse IP des visiteurs qui lancent la collecte d'un nouveau profil (10 par heure au plus), pendant une heure, sans l'écrire sur disque." }
                 li { "Les cartes affichent des tuiles chargées directement depuis les serveurs d'" a href="https://www.openstreetmap.org" { "OpenStreetMap" } ", qui reçoivent à cette occasion l'adresse IP du visiteur (voir la " a href="https://osmfoundation.org/wiki/Privacy_Policy" { "politique de confidentialité de la fondation OpenStreetMap" } ")." }
                 li { "Les polices sont servies depuis ce site : aucune requête n'est faite à Google Fonts ni à un autre service tiers." }
+                li { strong { "Choix de langue : " } "la version française ou anglaise se choisit par l'adresse (/en/ pour l'anglais). Si vous fermez le bandeau qui propose l'autre langue, ce choix est gardé dans le stockage local de votre navigateur (lang-hint-dismissed) et n'est jamais envoyé au serveur." }
                 li { "Comme tout serveur web, le reverse proxy peut conserver brièvement des journaux techniques (adresse IP, date, page demandée) pour la sécurité et le bon fonctionnement du site." }
             }
             h3 { "Pour les licenciés dont le profil est affiché" }
