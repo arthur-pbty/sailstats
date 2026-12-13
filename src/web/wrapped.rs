@@ -136,6 +136,7 @@ pub fn page(p: &Profil, ecrans: &[Ecran], cle: &str, saison: Option<i32>) -> Str
             head {
                 meta charset="utf-8";
                 meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover";
+                script defer src="/_a/v.js" data-website-id="255735bd-b817-4302-9f58-666df0160709" data-domains="sailstats.arthurp.fr" {}
                 title { (titre_page) }
                 meta name="robots" content="noindex";
                 meta name="description" content=(crate::langue::t("Le Wrapped de régate, à partager.", "The racing Wrapped, to share."));

@@ -53,6 +53,7 @@ pub fn page(p: Page, corps: Markup) -> String {
             head {
                 meta charset="utf-8";
                 meta name="viewport" content="width=device-width, initial-scale=1";
+                script defer src="/_a/v.js" data-website-id="255735bd-b817-4302-9f58-666df0160709" data-domains="sailstats.arthurp.fr" {}
                 title { (p.titre) }
                 meta name="description" content=(p.description);
                 @if p.noindex { meta name="robots" content="noindex"; }
