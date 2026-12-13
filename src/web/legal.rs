@@ -74,7 +74,7 @@ pub fn confidentialite() -> String {
                 h3 { "For visitors" }
                 p { "This site sets no cookies, contains no advertising and creates no accounts." }
                 ul {
-                    li { "Visits are counted with Umami, an open-source audience measurement tool hosted on my own server: no cookies, no advertising or resale, and the IP address is not stored (it is only used to work out the country). Statistics are anonymous and aggregated (pages viewed, country, browser, operating system, screen size, referring site)." }
+                    li { "Visits are counted with Umami, an open-source audience measurement tool hosted on my own server: no cookies, no advertising or resale, and the IP address is not stored (it is only used to work out the country). Statistics are anonymous and aggregated (pages viewed, country, browser, operating system, screen size, referring site), plus clicks on links (only the destination domain) and form submissions (without their content)." }
                     li { "The name or licence number typed in the search is sent by the server to the FFVoile API to find the profile; it is not stored separately." }
                     li { "To limit abuse, the server keeps in memory the IP address of visitors who start collecting a new profile (10 per hour at most), for one hour, without writing it to disk." }
                     li { "Maps show tiles loaded directly from " a href="https://www.openstreetmap.org" { "OpenStreetMap" } " servers, which receive the visitor's IP address in the process (see the " a href="https://osmfoundation.org/wiki/Privacy_Policy" { "OpenStreetMap Foundation privacy policy" } ")." }
@@ -107,7 +107,7 @@ pub fn confidentialite() -> String {
             h3 { "Pour les visiteurs" }
             p { "Ce site ne dépose aucun cookie, ne contient aucune publicité et ne crée aucun compte." }
             ul {
-                li { "Les visites sont comptées avec Umami, un outil libre de mesure d'audience hébergé sur mon propre serveur : sans cookie, sans publicité ni revente, et sans conserver l'adresse IP (elle sert seulement à déduire le pays). Les statistiques sont anonymes et agrégées (pages vues, pays, navigateur, système, taille d'écran, site d'origine)." }
+                li { "Les visites sont comptées avec Umami, un outil libre de mesure d'audience hébergé sur mon propre serveur : sans cookie, sans publicité ni revente, et sans conserver l'adresse IP (elle sert seulement à déduire le pays). Les statistiques sont anonymes et agrégées (pages vues, pays, navigateur, système, taille d'écran, site d'origine), ainsi que les clics sur les liens (seulement le domaine visé) et les envois de formulaire (sans leur contenu)." }
                 li { "Le nom ou le numéro de licence saisi dans la recherche est transmis par le serveur à l'API de la FFVoile pour trouver le profil ; il n'est pas conservé à part." }
                 li { "Pour limiter les abus, le serveur garde en mémoire l'adresse IP des visiteurs qui lancent la collecte d'un nouveau profil (10 par heure au plus), pendant une heure, sans l'écrire sur disque." }
                 li { "Les cartes affichent des tuiles chargées directement depuis les serveurs d'" a href="https://www.openstreetmap.org" { "OpenStreetMap" } ", qui reçoivent à cette occasion l'adresse IP du visiteur (voir la " a href="https://osmfoundation.org/wiki/Privacy_Policy" { "politique de confidentialité de la fondation OpenStreetMap" } ")." }
