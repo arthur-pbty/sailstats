@@ -8,6 +8,13 @@ services:
       - "8088:8080"
     volumes:
       - sailstats-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
 
 volumes:
   sailstats-data:
