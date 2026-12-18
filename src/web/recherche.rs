@@ -11,7 +11,7 @@ pub fn page_resultats(q: &str, candidats: Result<&[Candidat], &str>) -> String {
         html! {
             section.sheet {
                 div.section-top { span.kicker { (crate::langue::t("Recherche", "Search")) } span.index-mark { "?" } }
-                div.title-row { h2.heading { (crate::langue::t("Qui es-tu", "Who are you")) span.point { "?" } } p { (crate::langue::t("Choisis ton profil. Le club et la ligue aident à départager les homonymes.", "Pick your profile. The club and league help tell people with the same name apart.")) } }
+                div.title-row { h1.heading { (crate::langue::t("Qui es-tu", "Who are you")) span.point { "?" } } p { (crate::langue::t("Choisis ton profil. Le club et la ligue aident à départager les homonymes.", "Pick your profile. The club and league help tell people with the same name apart.")) } }
                 (formulaire(q))
                 @match candidats {
                     Err(msg) => p.lire { (msg) },

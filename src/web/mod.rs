@@ -123,11 +123,11 @@ async fn a_propos() -> Response {
     html(
         StatusCode::OK,
         layout::page(
-            layout::Page { titre: (crate::langue::t("À propos — SailStats", "About — SailStats")), description: (crate::langue::t("D'où viennent les données de SailStats.", "Where SailStats' data comes from.")), chemin: "/a-propos", ..Default::default() },
+            layout::Page { titre: (crate::langue::t("À propos de SailStats : les données de régate FFVoile", "About SailStats: French sailing results explained")), description: (crate::langue::t("D'où viennent les données de SailStats, comment les statistiques de régate sont calculées, et comment faire retirer un profil.", "Where SailStats' data comes from, how the racing statistics are worked out, and how to have a profile removed.")), chemin: "/a-propos", ..Default::default() },
             html! {
                 section.sheet {
                     div.section-top { span.kicker { (crate::langue::t("À propos", "About")) } span.index-mark { "i" } }
-                    div.title-row { h2.heading { (crate::langue::t("À propos", "About")) span.point { "." } } p { (crate::langue::t("SailStats, fait par un régatier pour les régatiers.", "SailStats, made by a sailor for sailors.")) } }
+                    div.title-row { h1.heading { (crate::langue::t("À propos", "About")) span.point { "." } } p { (crate::langue::t("SailStats, fait par un régatier pour les régatiers.", "SailStats, made by a sailor for sailors.")) } }
                     div.texte {
                         p { (crate::langue::t("SailStats réunit les résultats publiés par la ", "SailStats gathers the results published by the ")) a href="https://regates.ffvoile.fr" { "FFVoile" } (crate::langue::t(" pour chaque licencié, toutes classes confondues, et en tire des statistiques, une carte et un Wrapped à partager. Le site n'est pas affilié à la FFVoile.", " (French Sailing Federation) for every member, across every class, and turns them into statistics, a map and a Wrapped to share. The site is not affiliated with the FFVoile.")) }
                         h3 { (crate::langue::t("Les données", "The data")) }
